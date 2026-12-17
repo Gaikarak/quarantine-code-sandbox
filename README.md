@@ -1,5 +1,7 @@
 # Sandboxed Code Executor
 
+> **Part of [concord-agent-platform](https://github.com/Gaikarak/concord-agent-platform)**: this component is composed with eight others into one durable, approval-gated agent platform ([live demo](https://concord-agent-platform.onrender.com)).
+
 Agent-written code is untrusted input. Two independent layers: an **AST validator** (fast, readable denials) in front of a **container** with no network egress and hard resource limits (the actual boundary).
 
 ## Architecture
