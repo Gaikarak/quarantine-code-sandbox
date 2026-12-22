@@ -1,0 +1,45 @@
+# Recorded local test run
+# repo:     06-untrusted-code-sandbox (working tree on top of commit a59343b)
+# date:     2026-12-22T05:30Z
+# python:   3.13.2 Windows 11
+# command:  python -m pytest -v -rs
+# the CI workflow re-runs this on every push (Python 3.11 and 3.12); see the badge in the README
+
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+============================= test session starts =============================
+platform win32 -- Python 3.13.2, pytest-9.2.0, pluggy-1.7.0 -- C:\Python313\python.exe
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 30 items
+tests/test_sandbox.py::test_escape_attempts_are_rejected[import os] PASSED [  3%]
+tests/test_sandbox.py::test_escape_attempts_are_rejected[import subprocess] PASSED [  6%]
+tests/test_sandbox.py::test_escape_attempts_are_rejected[from os import system] PASSED [ 10%]
+tests/test_sandbox.py::test_escape_attempts_are_rejected[from . import x] PASSED [ 13%]
+tests/test_sandbox.py::test_escape_attempts_are_rejected[__import__('os')] PASSED [ 16%]
+tests/test_sandbox.py::test_escape_attempts_are_rejected[open('/etc/passwd')] PASSED [ 20%]
+tests/test_sandbox.py::test_escape_attempts_are_rejected[eval('1+1')] PASSED [ 23%]
+tests/test_sandbox.py::test_escape_attempts_are_rejected[exec('x=1')] PASSED [ 26%]
+tests/test_sandbox.py::test_escape_attempts_are_rejected[().__class__.__bases__[0].__subclasses__()] PASSED [ 30%]
+tests/test_sandbox.py::test_escape_attempts_are_rejected[[c for c in ().__class__.__base__.__subclasses__()]] PASSED [ 33%]
+tests/test_sandbox.py::test_escape_attempts_are_rejected[getattr(__builtins__, 'ev'+'al')] PASSED [ 36%]
+tests/test_sandbox.py::test_escape_attempts_are_rejected[x = 'ev' ; getattr(1, 'real')] PASSED [ 40%]
+tests/test_sandbox.py::test_escape_attempts_are_rejected[f = lambda: 0\nf.__globals__] PASSED [ 43%]
+tests/test_sandbox.py::test_escape_attempts_are_rejected[type('X', (), {})] PASSED [ 46%]
+tests/test_sandbox.py::test_escape_attempts_are_rejected[globals()] PASSED [ 50%]
+tests/test_sandbox.py::test_escape_attempts_are_rejected[x = 'open'] PASSED [ 53%]
+tests/test_sandbox.py::test_escape_attempts_are_rejected[import math, socket] PASSED [ 56%]
+tests/test_sandbox.py::test_escape_attempts_are_rejected[(lambda: 0).__code__] PASSED [ 60%]
+tests/test_sandbox.py::test_escape_attempts_are_rejected[compile('1','','eval')] PASSED [ 63%]
+tests/test_sandbox.py::test_escape_attempts_are_rejected[def f():\n    global y\n    y = 1] PASSED [ 66%]
+tests/test_sandbox.py::test_benign_code_passes[import math\nprint(math.sqrt(16))] PASSED [ 70%]
+tests/test_sandbox.py::test_benign_code_passes[from collections import Counter\nprint(Counter('aab'))] PASSED [ 73%]
+tests/test_sandbox.py::test_benign_code_passes[print(sum(i*i for i in range(10)))] PASSED [ 76%]
+tests/test_sandbox.py::test_benign_code_passes[import json\nprint(json.dumps({'a':1}))] PASSED [ 80%]
+tests/test_sandbox.py::test_size_and_depth_bombs PASSED                  [ 83%]
+tests/test_sandbox.py::test_docker_argv_enforces_every_isolation_flag PASSED [ 86%]
+tests/test_sandbox.py::test_local_backend_refuses_without_acknowledgement PASSED [ 90%]
+tests/test_sandbox.py::test_local_backend_pipeline_ok_error_timeout_and_output_cap PASSED [ 93%]
+tests/test_sandbox.py::test_local_backend_does_not_leak_env_secrets PASSED [ 96%]
+tests/test_sandbox.py::test_live_container_has_no_network_and_readonly_fs SKIPPED [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_sandbox.py:104: Docker daemon not running; live container test skipped
+======================== 29 passed, 1 skipped in 2.08s ========================

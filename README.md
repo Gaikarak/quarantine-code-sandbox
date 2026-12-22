@@ -1,5 +1,7 @@
 # Sandboxed Code Executor
 
+[![CI](https://github.com/Gaikarak/quarantine-code-sandbox/actions/workflows/ci.yml/badge.svg)](https://github.com/Gaikarak/quarantine-code-sandbox/actions/workflows/ci.yml)
+
 > **Part of [concord-agent-platform](https://github.com/Gaikarak/concord-agent-platform)**: this component is composed with eight others into one durable, approval-gated agent platform ([live demo](https://concord-agent-platform.onrender.com)).
 
 Agent-written code is untrusted input. Two independent layers: an **AST validator** (fast, readable denials) in front of a **container** with no network egress and hard resource limits (the actual boundary).
@@ -32,3 +34,8 @@ flowchart LR
 ```
 pip install -r requirements.txt && python -m pytest -q -rs
 ```
+
+## Evidence
+
+- CI runs on every push and pull request on Python 3.11 and 3.12 (lint, format check, tests); the full test log is attached to each run. Status: the badge at the top of this page.
+- [Recorded local run](docs/proof/test-run.txt) with the environment header: 29 passed, 1 skipped in 2.08s.

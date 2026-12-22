@@ -1,4 +1,5 @@
-import shutil, subprocess
+import shutil
+import subprocess
 import pytest
 
 from sandbox.astguard import validate
@@ -27,8 +28,12 @@ ESCAPES = [
     "compile('1','','eval')",
     "def f():\n    global y\n    y = 1",
 ]
-SAFE = ["import math\nprint(math.sqrt(16))", "from collections import Counter\nprint(Counter('aab'))",
-        "print(sum(i*i for i in range(10)))", "import json\nprint(json.dumps({'a':1}))"]
+SAFE = [
+    "import math\nprint(math.sqrt(16))",
+    "from collections import Counter\nprint(Counter('aab'))",
+    "print(sum(i*i for i in range(10)))",
+    "import json\nprint(json.dumps({'a':1}))",
+]
 
 
 @pytest.mark.parametrize("src", ESCAPES)
@@ -50,8 +55,18 @@ def test_size_and_depth_bombs():
 def test_docker_argv_enforces_every_isolation_flag():
     a = docker_argv(runtime="runsc")
     s = " ".join(a)
-    for needle in ["--network none", "--read-only", "--cap-drop ALL", "no-new-privileges", "--memory 128m",
-                   "--memory-swap 128m", "--pids-limit 64", "--user 65534:65534", "--runtime runsc", "noexec"]:
+    for needle in [
+        "--network none",
+        "--read-only",
+        "--cap-drop ALL",
+        "no-new-privileges",
+        "--memory 128m",
+        "--memory-swap 128m",
+        "--pids-limit 64",
+        "--user 65534:65534",
+        "--runtime runsc",
+        "noexec",
+    ]:
         assert needle in s, needle
     assert a[-4:] == ["python", "-I", "-S", "-"] and "-v" not in a and "--privileged" not in a
 
@@ -89,8 +104,10 @@ def _docker_up():
 @pytest.mark.skipif(not _docker_up(), reason="Docker daemon not running; live container test skipped")
 def test_live_container_has_no_network_and_readonly_fs():
     b = DockerBackend()
-    net = execute("import socket\nprint('x')", b)               # rejected by AST...
+    net = execute("import socket\nprint('x')", b)  # rejected by AST...
     assert net["status"] == "rejected"
-    r = b.run("import socket\ntry:\n    socket.create_connection(('1.1.1.1',53),2); print('NET')\nexcept OSError: print('BLOCKED')")
-    assert r.stdout.strip() == "BLOCKED"                       # ...and the container blocks it even if AST is bypassed
+    r = b.run(
+        "import socket\ntry:\n    socket.create_connection(('1.1.1.1',53),2); print('NET')\nexcept OSError: print('BLOCKED')"
+    )
+    assert r.stdout.strip() == "BLOCKED"  # ...and the container blocks it even if AST is bypassed
     assert "Read-only" in b.run("open('/x','w')").stderr or "denied" in b.run("open('/x','w')").stderr.lower()
